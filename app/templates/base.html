@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ app_name }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header>
+  <a href="/" class="logo">{{ app_name }}</a>
+  <nav>
+    <a href="/" class="{{ 'active' if active == 'dashboard' }}">Главная</a>
+    <a href="/courses" class="{{ 'active' if active == 'courses' }}">Курсы</a>
+    {% if user and user.role == 'student' %}
+      <a href="/results" class="{{ 'active' if active == 'results' }}">Мои результаты</a>
+    {% else %}
+      <a href="/teacher/review" class="{{ 'active' if active == 'review' }}">Проверка работ</a>
+    {% endif %}
+  </nav>
+  <div class="user-profile">
+    <div class="avatar">{{ user.initials if user }}</div>
+    <div class="user-name">{{ user.full_name if user }}</div>
+    <a href="/profile" class="logout" style="margin-right:8px">Профиль</a>
+    <a href="/logout" class="logout">Выйти</a>
+  </div>
+</header>
+
+<div class="layout">
+  <sidebar>
+    <div class="menu">
+      {% block menu %}
+        <a href="/" class="{{ 'active' if active == 'dashboard' }}">Главная</a>
+        <a href="/courses" class="{{ 'active' if active == 'courses' }}">Все курсы</a>
+        {% if user and user.role == 'student' %}
+          <a href="/results" class="{{ 'active' if active == 'results' }}">Оценки и прогресс</a>
+        {% else %}
+          <a href="/teacher/courses/new">+ Создать курс</a>
+          <a href="/teacher/review" class="{{ 'active' if active == 'review' }}">Проверка работ</a>
+        {% endif %}
+      <a href="/profile" class="{{ 'active' if active == 'profile' }}">Профиль</a>
+      {% endblock %}
+    </div>
+  </sidebar>
+
+  <div class="content">
+    {% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% block scripts %}{% endblock %}
+<script src="/static/js/confirm.js"></script>}
+</body>
+</html>

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Курсы - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Каталог курсов</h1>
+  {% if user.role == 'teacher' %}<a href="/teacher/courses/new" class="btn-primary">+ Создать курс</a>{% endif %}
+</div>
+
+<form class="filters" method="get" action="/courses">
+  <input type="text" name="search" class="filter-input" value="{{ search }}" placeholder="🔍 Поиск по названию курса...">
+  <select name="category" class="filter-input" style="flex: 0 0 220px">
+    <option value="">Все категории</option>
+    {% for c in categories %}
+      <option value="{{ c }}" {{ 'selected' if c == category }}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Найти</button>
+</form>
+
+{% if courses %}
+<div class="courses-grid">
+  {% for c in courses %}
+  <div class="course-card">
+    <div>
+      <span class="course-tag">{{ c.category }}</span>
+      <div class="course-title">{{ c.title }}</div>
+      <div class="course-desc">{{ c.description }}</div>
+      <div class="course-meta">
+        <span>👤 {{ c.teacher_name }}</span>
+        <span>📚 {{ c.modules_count }} модулей</span>
+      </div>
+      {% if c.enrolled %}
+        <div class="progress-header"><span>Прогресс</span><span>{{ c.progress }}%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width: {{ c.progress }}%"></div></div>
+      {% endif %}
+    </div>
+    {% if c.is_owner %}
+      <a href="/teacher/courses/{{ c.id }}/edit" class="btn btn-block">Управлять курсом</a>
+    {% elif c.enrolled %}
+      <a href="/courses/{{ c.id }}" class="btn btn-block">Продолжить обучение</a>
+    {% elif user.role == 'student' %}
+      <form method="post" action="/courses/{{ c.id }}/enroll">
+        <button class="btn btn-block" type="submit">Записаться на курс</button>
+      </form>
+    {% else %}
+      <span class="btn btn-block btn-ghost">Курс другого преподавателя</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">Курсы не найдены.</div>
+{% endif %}
+{% endblock %}

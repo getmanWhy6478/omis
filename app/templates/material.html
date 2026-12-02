@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ view.material.title }} - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="/courses">Курсы</a> / <a href="/courses/{{ view.course_id }}">{{ course_title }}</a> / {{ view.material.title }}
+</div>
+<h1 class="page-title">{{ view.material.title }}</h1>
+<div class="course-subtitle">
+  Модуль {{ view.material.module_number }} · {{ view.material.meta }}
+  <span class="material-status status-{{ view.status }}" style="margin-left:8px">
+    {%- if view.status == 'done' -%}✓ Пройдено{%- elif view.status == 'pending' -%}На проверке{%- else -%}В процессе{%- endif -%}
+  </span>
+</div>
+
+<div class="material-body">{{ view.material.content or "Содержимое материала пока не заполнено." }}</div>
+
+<div style="display:flex; gap:12px">
+  {% if view.can_complete %}
+    <form method="post" action="/materials/{{ view.material.id }}/complete">
+      <button class="btn" type="submit">Отметить как изученный</button>
+    </form>
+  {% endif %}
+  {% if view.next_url %}<a class="btn btn-ghost" href="{{ view.next_url }}">Следующий элемент →</a>{% endif %}
+  <a class="btn btn-ghost" href="/courses/{{ view.course_id }}">К структуре курса</a>
+</div>
+{% endblock %}

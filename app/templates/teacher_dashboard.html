@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Главная - {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Панель преподавателя</h1>
+  <a href="/teacher/courses/new" class="btn-primary">+ Создать курс</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="label">Мои курсы</div><div class="value blue">{{ stats.courses_count }}</div></div>
+  <div class="stat-card"><div class="label">Обучающихся</div><div class="value">{{ stats.students_count }}</div></div>
+  <div class="stat-card"><div class="label">Работ на проверке</div><div class="value">{{ stats.pending_count }}</div></div>
+</div>
+
+<h2 class="section-title">Мои курсы</h2>
+{% if courses %}
+<div class="courses-grid two">
+  {% for c in courses %}
+  <div class="course-card">
+    <div>
+      <span class="course-tag">{{ c.category }}</span>
+      <div class="course-title">{{ c.title }}</div>
+      <div class="course-desc">{{ c.description }}</div>
+      <div class="course-meta"><span>👥 {{ c.modules_count }} записей</span></div>
+    </div>
+    <div style="display:flex; gap:10px">
+      <a href="/teacher/courses/{{ c.id }}/edit" class="btn btn-block">Редактировать</a>
+      <a href="/teacher/courses/{{ c.id }}/results" class="btn btn-block btn-ghost">Результаты</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">У вас пока нет курсов.</div>
+{% endif %}
+{% endblock %}

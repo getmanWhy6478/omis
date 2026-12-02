@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Профиль - {{ app_name }}{% endblock %}
+
+{% block menu %}
+  <a href="/">Главная</a>
+  <a href="/courses">Все курсы</a>
+  {% if user.role == 'student' %}
+    <a href="/results">Оценки и прогресс</a>
+  {% else %}
+    <a href="/teacher/review">Проверка работ</a>
+  {% endif %}
+  <a href="/profile" class="active">Профиль</a>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Мой профиль</h1>
+
+<div class="profile-layout">
+  <!-- Левая колонка: основная информация -->
+  <div class="profile-card">
+    <div class="profile-avatar-large">{{ user.initials }}</div>
+    <h2 class="profile-name">{{ user.full_name }}</h2>
+    <div class="profile-role">
+      {% if user.role == 'student' %}
+        <span class="role-badge role-student">Обучающийся</span>
+      {% else %}
+        <span class="role-badge role-teacher">Преподаватель</span>
+      {% endif %}
+    </div>
+
+    <div class="profile-info">
+      <div class="info-row">
+        <span class="info-label">Логин</span>
+        <span class="info-value">{{ user.login }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Имя</span>
+        <span class="info-value">{{ user.first_name }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Фамилия</span>
+        <span class="info-value">{{ user.last_name }}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Дата регистрации</span>
+        <span class="info-value">{{ user.created_at | ru_date_full }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Правая колонка: статистика -->
+  <div class="profile-stats">
+    {% if user.role == 'student' %}
+      <h3 class="stats-title">Моя статистика</h3>
+      <div class="stats-grid-2">
+        <div class="stat-box">
+          <div class="stat-value blue">{{ enrollments_count }}</div>
+          <div class="stat-label">Курсов</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">{{ average_score }}%</div>
+          <div class="stat-label">Средний балл</div>
+        </div>
+      </div>
+      <a href="/courses" class="btn btn-block" style="margin-top:20px">Мои курсы</a>
+      <a href="/results" class="btn btn-ghost btn-block" style="margin-top:10px">История оценок</a>
+    {% else %}
+      <h3 class="stats-title">Моя статистика</h3>
+      <div class="stats-grid-2">
+        <div class="stat-box">
+          <div class="stat-value blue">{{ courses_count }}</div>
+          <div class="stat-label">Курсов</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value">{{ students_count }}</div>
+          <div class="stat-label">Обучающихся</div>
+        </div>
+      </div>
+      <a href="/teacher/courses/new" class="btn btn-block" style="margin-top:20px">Создать курс</a>
+      <a href="/teacher/review" class="btn btn-ghost btn-block" style="margin-top:10px">Проверка работ</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

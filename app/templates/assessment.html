@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ assessment.title }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/courses">Курсы</a> / <a href="/courses/{{ assessment.course_id }}">{{ course_title }}</a> / {{ assessment.title }}
+</div>
+<h1 class="page-title">{{ assessment.title }}</h1>
+<div class="course-subtitle">
+  {{ assessment.type_label }} · Модуль {{ assessment.module_number }}
+  {% if assessment.deadline %} · до {{ assessment.deadline | ru_date }}{% endif %}
+  · Максимум {{ assessment.max_score | round(1) }} баллов
+</div>
+
+{% if status == 'locked' %}
+  <div class="empty">🔒 Заблокировано: завершите предыдущие элементы курса.</div>
+{% else %}
+  {% if assessment.description %}<div class="panel">{{ assessment.description }}</div>{% endif %}
+
+  {% if result %}
+  <div class="panel">
+    <div class="section-title" style="margin-top:0">
+      {% if result.status == 'graded' %}Результат: {{ result.score | round(1) }} / {{ result.max_score | round(1) }} ({{ result.percent }}%)
+      {% else %}Работа отправлена и ожидает проверки преподавателя{% endif %}
+    </div>
+    <div class="muted">Отправлено: {{ submission.submitted_at | ru_datetime }}</div>
+    {% if result.teacher_comment %}
+      <p style="margin-top:12px"><b>Комментарий преподавателя:</b> {{ result.teacher_comment }}</p>
+    {% endif %}
+    {% if submission.content %}<div class="material-body" style="margin-top:16px">{{ submission.content }}</div>{% endif %}
+    {% if submission.responses %}
+      <table style="margin-top:16px">
+        <tr><th>Вопрос</th><th>Ваш ответ</th><th>Итог</th></tr>
+        {% for r in submission.responses %}
+        <tr>
+          <td>{{ r.question.text }}</td>
+          <td>{{ r.selected_option.text }}</td>
+          <td>{% if r.selected_option.is_correct %}✅ верно{% else %}❌ неверно{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+
+    <!-- Кнопка пересдачи для теста -->
+    {% if assessment.is_test %}
+    <div style="margin-top:20px; display:flex; gap:12px">
+      <a href="/assessments/{{ assessment.id }}?retake=1" class="btn">Пройти тест заново</a>
+      <a href="/courses/{{ assessment.course_id }}" class="btn btn-ghost">К структуре курса</a>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+    <!-- Форма отправки ответа для задания -->
+    {% if not assessment.is_test %}
+    <form method="post" action="/assessments/{{ assessment.id }}/submit" class="panel"
+          data-confirm="Вы уверены, что хотите отправить работу на проверку? После отправки изменить ответ можно будет только после проверки преподавателем.">
+      <div class="section-title" style="margin-top:0">Ваш ответ</div>
+      <div class="form-group">
+        <label for="content">Текст решения или ссылка на работу</label>
+        <textarea id="content" name="content" rows="8" required placeholder="Опишите решение задачи, при необходимости добавьте ссылки на файлы или репозиторий..."></textarea>
+      </div>
+      <div style="display:flex; gap:12px">
+        <button type="submit" class="btn">Отправить на проверку</button>
+        <a href="/courses/{{ assessment.course_id }}" class="btn btn-ghost">Отмена</a>
+      </div>
+    </form>
+    {% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}

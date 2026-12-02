@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Главная - {{ app_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">Главная страница</h1>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="label">Курсы в процессе</div><div class="value blue">{{ stats.courses_in_progress }}</div></div>
+  <div class="stat-card"><div class="label">Ближайшие задания</div><div class="value">{{ stats.upcoming_deadlines }}</div></div>
+  <div class="stat-card"><div class="label">Средний балл</div><div class="value">{{ stats.average_score }}%</div></div>
+</div>
+
+<h2 class="section-title">Продолжить обучение</h2>
+{% if courses %}
+<div class="courses-grid two">
+  {% for c in courses %}
+  <div class="course-card">
+    <div>
+      <div class="course-title">{{ c.title }}</div>
+      <div class="course-desc">Преподаватель: {{ c.teacher_name }}</div>
+      <div class="progress-header"><span>Прогресс</span><span>{{ c.progress }}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width: {{ c.progress }}%"></div></div>
+    </div>
+    <a href="/courses/{{ c.id }}" class="btn btn-block">Перейти к уроку</a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">Нет активных курсов. <a href="/courses">Перейти в каталог →</a></div>
+{% endif %}
+{% endblock %}

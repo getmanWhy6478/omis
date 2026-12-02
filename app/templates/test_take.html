@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}{{ assessment.title }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/courses">Курсы</a> /
+  <a href="/courses/{{ assessment.course_id }}">{{ course_title }}</a> /
+  {{ assessment.title }}
+</div>
+
+{% if is_retake %}
+<div class="alert alert-success" style="margin-bottom:16px">
+  🔄 Режим пересдачи — предыдущие ответы не будут сохранены.
+</div>
+{% endif %}
+
+<!-- Карточка теста + таймер -->
+<div class="test-card">
+  <div class="test-card__info">
+    <h1 class="test-card__title">{{ assessment.title }}</h1>
+    <div class="test-card__meta">
+      Курс: {{ course_title }} · {{ test.questions | length }} вопросов
+    </div>
+  </div>
+  <div class="test-timer" id="test-timer">
+    <span class="test-timer__icon">⏱</span>
+    <span id="timer-value">{{ '%02d:%02d' | format(test.duration_minutes, 0) }}</span>
+  </div>
+</div>
+
+<!-- Прогресс -->
+<div class="test-progress">
+  <div class="test-progress__row">
+    <span id="progress-label">Вопрос 1 из {{ test.questions | length }}</span>
+    <span id="progress-percent">0%</span>
+  </div>
+  <div class="test-progress__bar">
+    <div class="test-progress__fill" id="progress-fill" style="width: 0%"></div>
+  </div>
+</div>
+
+<form method="post" action="/assessments/{{ assessment.id }}/submit-test" id="test-form"
+      data-confirm="Вы уверены, что хотите завершить тест? Ответы будут проверены автоматически, изменить их будет нельзя.">
+
+  {% for q in test.questions %}
+  <div class="question-step" data-step="{{ loop.index0 }}" {{ 'hidden' if not loop.first }}>
+    <div class="question-card">
+      <span class="question-badge">Вопрос {{ loop.index }}</span>
+      <div class="question-text">{{ q.text }}</div>
+      <div class="question-score">{{ q.score | round(1) }} балла</div>
+
+      {% for o in q.options %}
+      <label class="option-box">
+        <input type="radio" name="q_{{ q.id }}" value="{{ o.id }}" required>
+        <span>{{ o.text }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="test-nav">
+    <button type="button" class="btn btn-ghost" id="btn-prev" disabled>← Назад</button>
+    <button type="button" class="btn" id="btn-next">Далее →</button>
+    <button type="submit" class="btn" id="btn-finish" hidden>Завершить тест</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const steps = [...document.querySelectorAll('.question-step')];
+  const total = steps.length;
+  const prev = document.getElementById('btn-prev');
+  const next = document.getElementById('btn-next');
+  const finish = document.getElementById('btn-finish');
+  const fill = document.getElementById('progress-fill');
+  const label = document.getElementById('progress-label');
+  const percent = document.getElementById('progress-percent');
+  const timerValue = document.getElementById('timer-value');
+  const timerBox = document.getElementById('test-timer');
+  const form = document.getElementById('test-form');
+
+  let current = 0;
+
+  function render() {
+    steps.forEach((s, i) => (s.hidden = i !== current));
+    const pct = Math.round(((current + 1) / total) * 100);
+    fill.style.width = pct + '%';
+    label.textContent = `Вопрос ${current + 1} из ${total}`;
+    percent.textContent = pct + '%';
+    prev.disabled = current === 0;
+    const last = current === total - 1;
+    next.hidden = last;
+    finish.hidden = !last;
+  }
+
+  prev.onclick = () => { if (current > 0) { current--; render(); } };
+  next.onclick = () => { if (current < total - 1) { current++; render(); } };
+
+  // Подсветка выбранного варианта
+  form.addEventListener('change', (e) => {
+    if (e.target.type !== 'radio') return;
+    const box = e.target.closest('.question-card');
+    box.querySelectorAll('.option-box').forEach((o) =>
+      o.classList.toggle('selected', o.querySelector('input').checked)
+    );
+  });
+
+  // Таймер обратного отсчёта
+  let seconds = {{ test.duration_minutes }} * 60;
+  const tick = () => {
+    if (seconds <= 0) {
+      timerBox.classList.add('test-timer--danger');
+      form.dataset.confirmed = 'true';   // автоотправка — без диалога
+      form.requestSubmit();
+      return;
+    }
+    seconds--;
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    timerValue.textContent = `${m}:${s}`;
+    if (seconds < 60) timerBox.classList.add('test-timer--warn');
+  };
+  const interval = setInterval(tick, 1000);
+  form.addEventListener('submit', () => clearInterval(interval));
+
+  // Проверка, что отвечены все вопросы, перед завершением
+  finish.addEventListener('click', (e) => {
+    const unanswered = steps.findIndex(
+      (s) => !s.querySelector('input[type=radio]:checked')
+    );
+    if (unanswered !== -1) {
+      e.preventDefault();
+      current = unanswered;
+      render();
+      const card = steps[unanswered].querySelector('.question-card');
+      card.classList.add('question-card--alert');
+      setTimeout(() => card.classList.remove('question-card--alert'), 1200);
+    }
+  });
+
+  render();
+})();
+</script>
+{% endblock %}

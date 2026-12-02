@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Результаты — {{ course.title }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="/courses">Курсы</a> / {{ course.title }} / Результаты</div>
+<h1 class="page-title">Результаты обучающихся</h1>
+
+{% if rows %}
+  {% for row in rows %}
+  <div class="panel">
+    <div class="section-title" style="margin-top:0">{{ row.student_name }}</div>
+    <div class="muted" style="margin-bottom:14px">Прогресс: {{ row.progress }}% · Средний балл: {{ row.average }}%</div>
+    {% if row.results %}
+    <table>
+      <tr><th>Работа</th><th>Тип</th><th>Оценка</th><th>Статус</th></tr>
+      {% for r in row.results %}
+      <tr>
+        <td>{{ r.assessment.title }}</td>
+        <td>{{ r.assessment.type_label }}</td>
+        <td>{% if r.status == 'graded' %}{{ r.score | round(1) }} / {{ r.max_score | round(1) }}{% else %}—{% endif %}</td>
+        <td>{{ r.status_label }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}<div class="muted">Работ пока нет.</div>{% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+<div class="empty">На курс пока никто не записан.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Мои результаты - {{ app_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">История оценок</h1>
+
+{% if rows %}
+<div class="results-table-wrap">
+  <table class="results-table">
+    <thead>
+      <tr>
+        <th>Курс</th>
+        <th>Тип</th>
+        <th>Название</th>
+        <th>Дата</th>
+        <th>Балл</th>
+        <th>Статус</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="cell-course">{{ r.course_title }}</td>
+        <td>
+          <span class="type-badge {{ 'type-test' if r.type == 'test' else 'type-assignment' }}">
+            {{ r.type_label }}
+          </span>
+        </td>
+        <td class="cell-name">{{ r.assessment_title }}</td>
+        <td class="cell-date">{{ r.date | ru_date_full }}</td>
+        <td>
+          {% if r.status == 'graded' %}
+            <span class="score-val">{{ r.percent }}%</span>
+          {% else %}
+            <span class="score-dash">—</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="status-badge {{ 'status-done' if r.status == 'graded' else 'status-pending' }}">
+            {{ 'Сдано' if r.status == 'graded' else 'На проверке' }}
+          </span>
+        </td>
+        <td class="cell-more">
+          <a class="link-more" href="/assessments/{{ r.assessment_id }}">Подробнее →</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">
+  Пока нет выполненных работ. <a href="/courses">Перейти к курсам →</a>
+</div>
+{% endif %}
+{% endblock %}

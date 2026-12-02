@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход - {{ app_name }}</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="login-page">
+<div class="login-container">
+  <div class="logo">{{ app_name }}</div>
+  <div class="subtitle">Войдите в свой аккаунт</div>
+
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+  {% if success %}<div class="alert alert-success">{{ success }}</div>{% endif %}
+
+  <form method="post" action="/login">
+    <div class="form-group">
+      <label for="login">Логин</label>
+      <input type="text" id="login" name="login" value="{{ login_value }}" placeholder="Введите логин" required autofocus>
+    </div>
+    <div class="form-group">
+      <label for="password">Пароль</label>
+      <input type="password" id="password" name="password" placeholder="Введите пароль" required>
+    </div>
+    <button type="submit" class="btn btn-block">Войти</button>
+  </form>
+  <div class="footer-text">
+    Нет аккаунта? <a href="/register">Зарегистрироваться</a>
+  </div>
+</div>
+</body>
+</html>

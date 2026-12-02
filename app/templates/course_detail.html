@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} - {{ app_name }}{% endblock %}
+
+{% block menu %}
+  <a href="/">Главная</a>
+  <a href="/courses">Все курсы</a>
+  <a href="/courses/{{ course.id }}" class="active">{{ course.title }}</a>
+  <a href="/results">Оценки и прогресс</a>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb"><a href="/courses">Курсы</a> / {{ course.title }}</div>
+<h1 class="page-title">{{ course.title }}</h1>
+<div class="course-subtitle">
+  Преподаватель: {{ course.teacher_name }} · {{ course.modules_count }} модулей · Прогресс: {{ course.progress }}%
+</div>
+
+{% if not course.enrolled %}
+  <div class="panel">
+    <p class="muted" style="margin-bottom:14px">Вы не записаны на этот курс — материалы недоступны.</p>
+    <form method="post" action="/courses/{{ course.id }}/enroll">
+      <button class="btn" type="submit">Записаться на курс</button>
+    </form>
+  </div>
+{% else %}
+  <div class="tabs">
+    <a class="tab {{ 'active' if tab == 'materials' }}" href="/courses/{{ course.id }}?tab=materials">Материалы</a>
+    <a class="tab {{ 'active' if tab == 'assignments' }}" href="/courses/{{ course.id }}?tab=assignments">Задания</a>
+    <a class="tab {{ 'active' if tab == 'tests' }}" href="/courses/{{ course.id }}?tab=tests">Тесты</a>
+  </div>
+
+  {% for module in course.modules %}
+    <h2 class="section-title">Модуль {{ module.number }}: {{ module.title }}</h2>
+    <div class="materials-list">
+      {% for item in module.items %}
+      <a class="material-item {{ 'locked' if item.status == 'locked' }}" href="{{ item.url }}">
+        <div class="material-icon">{{ item.icon }}</div>
+        <div class="material-info">
+          <div class="material-title">{{ item.title }}</div>
+          <div class="material-meta">{{ item.meta }}</div>
+        </div>
+        <span class="material-status status-{{ item.status }}">
+          {%- if item.status == 'done' -%}✓ Пройдено
+          {%- elif item.status == 'current' -%}В процессе
+          {%- elif item.status == 'pending' -%}На проверке
+          {%- else -%}🔒 Заблокировано{%- endif -%}
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">В этом разделе пока нет элементов.</div>
+  {% endfor %}
+{% endif %}
+{% endblock %}
