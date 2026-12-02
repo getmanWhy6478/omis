@@ -1,31 +1,35 @@
-#Реализация объектной модели из ЛР №1
+# Реализация объектной модели из ЛР №1
 **Исходная объектная модель**: [ссылка на модель](https://docs.google.com/document/d/10iqi5sbhH7QsDcOO9AT7mMZSBnpZuP_IPn4zfxN-K9s/edit?tab=t.0)
+
 Python 3.12, интерфейс на HTML/CSS/JavaScript (серверный рендеринг через Jinja2), данные в SQLite через SQLAlchemy ORM. Веб-фреймворк — FastAPI, ASGI-сервер — uvicorn. Аутентификация — JWT-токены в httpOnly cookies. Миграции БД — Alembic. Внешние зависимости перечислены в requirements.txt.
-Интерфейс повторяет макеты из ЛР №1 (цвета #2563EB/#F8FAFC, шрифт Segoe UI, скругления 8–16px). Окно — браузерная вкладка, адаптивная вёрстка до 1200px. Видео и изображения не хранятся как файлы — в модели это строки (URL или текст содержимого), поэтому вместо плеера показывается блок с описанием материала.
+Интерфейс повторяет макеты из ЛР №1. Окно — браузерная вкладка, адаптивная вёрстка до 1200px. Видео и изображения не хранятся как файлы — в модели это строки (URL или текст содержимого), поэтому вместо плеера показывается блок с описанием материала.
+
 ## Вход
 Тестовые аккаунты (создаются командой python -m app.seed):
 | Логин | Пароль | Роль | Что открывается |
 | :--- | :--- | :--- | :--- |
-|teacher | teacher | Teacher | Панель преподавателя (1 курс, 3 студента, 1 работа на проверке)
-student | student | Student | Главная обучающегося (2 курса, 1 задание на проверке)
+|teacher | teacher | Teacher | Панель преподавателя (1 курс, 3 студента, 1 работа на проверке) |
+student | student | Student | Главная обучающегося (2 курса, 1 задание на проверке) |
+
 Новый пользователь регистрируется на странице /register (имя, фамилия, логин, пароль); роль у всех новых пользователей — Student. Преподаватели создаются через seed.py (в текущей версии — хардкод, в направлениях развития — отдельная подсистема администрирования).
+
 Сменить пользователя можно кнопкой «Выйти» в шапке — после этого открывается экран входа. Выход из программы — закрытие вкладки браузера (кнопки «Выход» в макетах нет).
 
 ## Структура
 
-app/main.py — точка входа (<<main>>), создание FastAPI-приложения, регистрация маршрутов из контроллеров, обработчики исключений.
-app/di.py — ApplicationInjector (стереотип <<injector>>), DI-контейнер, собирающий граф зависимостей: репозитории → сервисы → контроллеры → UI.
-app/deps.py — зависимости FastAPI (get_current_user, require_student, require_teacher).
-app/core/ — конфигурация (config.py), БД (database.py), безопасность (security.py), исключения (exceptions.py), шаблонизатор (templating.py).
-app/models/ — <<data>>-классы (user.py, course.py, material.py, assessment.py); полиморфизм через __abstract__ = True (User) и polymorphic_on='type' (Assessment).
-app/schemas/ — Pydantic DTO (auth.py, course.py, view.py).
-app/repositories/ — 10 репозиториев (UserRepository, CourseRepository, EnrollmentRepository, MaterialRepository, AssessmentRepository, QuestionRepository, AnswerOptionRepository, SubmissionRepository, QuestionResponseRepository, ResultRepository).
-app/controllers/ — 5 контроллеров (AuthController, CourseController, ContentController, AssessmentController, ResultController).
-app/services/ — 8 сервисов (AuthService, AccessControlService, CourseService, MaterialService, AssignmentService, TestService, ResultService, DashboardService).
-app/ui/ — LearningPlatformUI (методы showLogin, showDashboard, showCourses, showAssessment, showResult, showMaterial, showResults, showProfile и др.).
-app/templates/ — Jinja2-шаблоны (HTML-страницы из макетов + дополнительные).
-app/static/ — CSS, JS (модалки подтверждения, wizard теста).
-migrations/ — Alembic-миграции.
+- app/main.py — точка входа , создание FastAPI-приложения, регистрация маршрутов из контроллеров, обработчики исключений.
+- app/di.py — ApplicationInjector, DI-контейнер, собирающий граф зависимостей: репозитории → сервисы → контроллеры → UI.
+- app/deps.py — зависимости FastAPI (get_current_user, require_student, require_teacher).
+- app/core/ — конфигурация (config.py), БД (database.py), безопасность (security.py), исключения (exceptions.py), шаблонизатор (templating.py).
+- app/models/ — data-классы (user.py, course.py, material.py, assessment.py); полиморфизм через __abstract__ = True (User) и polymorphic_on='type' (Assessment).
+- app/schemas/ — Pydantic DTO (auth.py, course.py, view.py).
+- app/repositories/ — 10 репозиториев (UserRepository, CourseRepository, EnrollmentRepository, MaterialRepository, AssessmentRepository, QuestionRepository, AnswerOptionRepository, SubmissionRepository, QuestionResponseRepository, ResultRepository).
+- app/controllers/ — 5 контроллеров (AuthController, CourseController, ContentController, AssessmentController, ResultController).
+- app/services/ — 8 сервисов (AuthService, AccessControlService, CourseService, MaterialService, AssignmentService, TestService, ResultService, DashboardService).
+- app/ui/ — LearningPlatformUI (методы showLogin, showDashboard, showCourses, showAssessment, showResult, showMaterial, showResults, showProfile и др.).
+- app/templates/ — Jinja2-шаблоны (HTML-страницы из макетов + дополнительные).
+- app/static/ — CSS, JS (модалки подтверждения, wizard теста).
+- migrations/ — Alembic-миграции.
 
 ## Реализация
 ### Что добавлено самостоятельно (для работоспособности)
