@@ -8,20 +8,31 @@ from app.core.config import settings
 from app.core.database import init_db
 from app.core.exceptions import AppError, NotAuthenticated
 from app.core.templating import render
-from app.routers import assessments, auth, courses, dashboard, materials, results, teacher, profile
+from app.controllers import auth_controller, course_controller, content_controller, assessment_controller, result_controller
+from app.ui import learning_platform_ui
+from app.routers import teacher
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await init_db()  # dev-режим; в продакшене: alembic upgrade head
+    await init_db()
     yield
 
 
 app = FastAPI(title=settings.APP_NAME, lifespan=lifespan, docs_url="/docs")
 app.mount("/static", StaticFiles(directory=str(settings.STATIC_DIR)), name="static")
 
-for module in (auth, dashboard, courses, materials, assessments, results, teacher, profile):
-    app.include_router(module.router)
+# Контроллеры
+app.include_router(auth_controller.AuthController.router)
+app.include_router(course_controller.CourseController.router)
+app.include_router(content_controller.ContentController.router)
+app.include_router(assessment_controller.AssessmentController.router)
+app.include_router(result_controller.ResultController.router)
+
+# UI
+app.include_router(learning_platform_ui.LearningPlatformUI.router)
+
+app.include_router(teacher.router)
 
 
 @app.exception_handler(NotAuthenticated)

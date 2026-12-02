@@ -24,7 +24,7 @@ from app.services.test_service import TestService
 
 
 class ApplicationInjector:
-    """DI-контейнер: репозитории → сервисы → контроллеры."""
+    """DI-контейнер: репозитории → сервисы → контроллеры → UI."""
 
     def __init__(self, session: AsyncSession):
         self.session = session
@@ -84,6 +84,23 @@ class ApplicationInjector:
             self.enrollment_repository,
             self.result_repository,
         )
+
+        # --- контроллеры ---
+        from app.controllers.auth_controller import AuthController
+        from app.controllers.course_controller import CourseController
+        from app.controllers.content_controller import ContentController
+        from app.controllers.assessment_controller import AssessmentController
+        from app.controllers.result_controller import ResultController
+
+        self.auth_controller = AuthController
+        self.course_controller = CourseController
+        self.content_controller = ContentController
+        self.assessment_controller = AssessmentController
+        self.result_controller = ResultController
+
+        # --- UI ---
+        from app.ui.learning_platform_ui import LearningPlatformUI
+        self.ui = LearningPlatformUI
 
 
 def get_injector(session: AsyncSession = Depends(get_db)) -> ApplicationInjector:
