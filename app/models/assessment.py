@@ -7,7 +7,6 @@ from app.core.database import Base
 
 
 class Assessment(Base):
-    """Абстрактное оценивание. Единая таблица + discriminator 'type'."""
 
     __tablename__ = "assessments"
 

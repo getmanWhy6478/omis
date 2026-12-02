@@ -8,7 +8,6 @@ from app.services.course_service import CourseService
 
 
 class DashboardService:
-    """Агрегация данных для главного окна (LearningPlatformUI.showDashboard)."""
 
     def __init__(
         self,

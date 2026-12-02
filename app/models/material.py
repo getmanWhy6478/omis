@@ -41,7 +41,6 @@ class Material(Base):
 
 
 class MaterialProgress(Base):
-    """Факт изучения материала (наличие записи со status='done')."""
 
     __tablename__ = "material_progress"
     __table_args__ = (UniqueConstraint("enrollment_id", "material_id", name="uq_material_progress"),)

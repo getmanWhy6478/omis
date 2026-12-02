@@ -22,8 +22,6 @@ class AssessmentRepository:
         return await self.session.get(Assessment, assessment_id)
 
     async def list_by_course(self, course_id: int, type_: str | None = None) -> list[Assessment]:
-        # Используем with_polymorphic, чтобы SQLAlchemy знал о подклассе Test
-        # и мог применить к нему selectinload
         poly = with_polymorphic(Assessment, [Test])
         stmt = select(poly).where(Assessment.course_id == course_id)
         if type_:

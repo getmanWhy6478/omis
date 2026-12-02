@@ -8,7 +8,6 @@ from app.schemas.auth import LoginRequest, RegisterRequest
 
 
 class AuthController:
-    """Контроллер авторизации."""
 
     router = APIRouter(tags=["AuthController"])
 

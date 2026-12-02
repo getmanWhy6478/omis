@@ -30,7 +30,6 @@ class Course(Base):
 
 
 class Enrollment(Base):
-    """Запись обучающегося на курс."""
 
     __tablename__ = "enrollments"
     __table_args__ = (UniqueConstraint("student_id", "course_id", name="uq_enrollment"),)

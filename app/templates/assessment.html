@@ -50,7 +50,6 @@
     {% endif %}
   </div>
   {% else %}
-    <!-- Форма отправки ответа для задания -->
     {% if not assessment.is_test %}
     <form method="post" action="/assessments/{{ assessment.id }}/submit" class="panel"
           data-confirm="Вы уверены, что хотите отправить работу на проверку? После отправки изменить ответ можно будет только после проверки преподавателем.">

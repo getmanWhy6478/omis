@@ -18,7 +18,6 @@ STATUS_LABELS = {
 
 
 class CourseService:
-    """Подсистема управления курсами + структура курса и прогресс."""
 
     def __init__(
         self,
@@ -36,7 +35,6 @@ class CourseService:
         self.results = results
         self.access = access
 
-    # ---------- каталог ----------
     async def catalog(self, user: User, search: str | None, category: str | None) -> list[CourseCard]:
         if isinstance(user, Teacher):
             courses = await self.courses.list_catalog(search, category, published_only=False)
@@ -67,7 +65,6 @@ class CourseService:
     async def categories(self) -> list[str]:
         return await self.courses.list_categories()
 
-    # ---------- прогресс ----------
     async def progress_percent(self, enrollment: Enrollment | None) -> int:
         if enrollment is None:
             return 0
@@ -81,9 +78,7 @@ class CourseService:
         completed = len(done_materials) + len(submitted)
         return min(100, int(round(completed * 100 / total)))
 
-    # ---------- структура курса ----------
     async def _sequence(self, course_id: int) -> tuple[list[dict], dict[int, str]]:
-        """Единая упорядоченная последовательность элементов курса."""
         materials = await self.materials.list_by_course(course_id)
         assessments = await self.assessments.list_by_course(course_id)
         titles = await self.materials.module_titles(course_id)
@@ -97,7 +92,6 @@ class CourseService:
         return sequence, titles
 
     async def item_statuses(self, course_id: int, enrollment: Enrollment | None) -> dict[tuple[str, int], str]:
-        """Вычисляет статусы: всё до первого незавершённого — done, он — current, далее locked."""
         sequence, _ = await self._sequence(course_id)
         done_materials = await self.materials.done_ids(enrollment.id) if enrollment else set()
         submitted = await self.results.submitted_ids(enrollment.id) if enrollment else set()
@@ -198,7 +192,6 @@ class CourseService:
         titles = await self.materials.module_titles(course_id)
         return course, materials, assessments, titles
 
-    # ---------- запись на курс ----------
     async def enroll(self, student: Student, course_id: int) -> Enrollment:
         course = await self.access.require_course(course_id)
         if not course.is_published:

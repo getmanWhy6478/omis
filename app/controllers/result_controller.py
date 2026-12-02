@@ -7,7 +7,6 @@ from app.models import Student
 
 
 class ResultController:
-    """Контроллер результатов обучения."""
 
     router = APIRouter(tags=["ResultController"])
 

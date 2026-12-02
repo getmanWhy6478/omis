@@ -8,7 +8,6 @@ from app.core.database import Base
 
 
 class User(Base):
-    """Абстрактный пользователь системы (подсистема управления пользователями)."""
 
     __abstract__ = True
 

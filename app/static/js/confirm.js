@@ -1,15 +1,14 @@
 (() => {
-  // Универсальное подтверждение для форм с атрибутом data-confirm
   document.addEventListener('submit', (e) => {
     const form = e.target;
-    if (form.dataset.confirmed === 'true') return;   // уже подтверждено — пропускаем
+    if (form.dataset.confirmed === 'true') return;
     const message = form.dataset.confirm;
     if (!message) return;
     e.preventDefault();
     openConfirm(message).then((ok) => {
       if (ok) {
         form.dataset.confirmed = 'true';
-        form.requestSubmit();                          // повторная отправка без перехвата
+        form.requestSubmit();
       }
     });
   });

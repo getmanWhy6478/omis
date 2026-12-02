@@ -1,5 +1,5 @@
 class NotAuthenticated(Exception):
-    """Пользователь не вошёл — редирект на /login."""
+    pass
 
 
 class AppError(Exception):

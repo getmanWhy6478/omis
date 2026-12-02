@@ -8,7 +8,6 @@ from app.models import Student, Teacher, User
 
 
 class LearningPlatformUI:
-    """Главный интерфейс платформы — агрегирует контроллеры и рендерит HTML-страницы."""
 
     router = APIRouter(tags=["LearningPlatformUI"])
 

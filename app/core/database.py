@@ -14,7 +14,6 @@ class Base(DeclarativeBase):
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
-    """Сессия на запрос: commit при успехе, rollback при ошибке."""
     async with SessionFactory() as session:
         try:
             yield session
@@ -25,8 +24,7 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 async def init_db() -> None:
-    """Только для разработки. В продакшене — alembic upgrade head."""
-    from app import models  # noqa: F401  (регистрация таблиц)
+    from app import models  # noqa: F401
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

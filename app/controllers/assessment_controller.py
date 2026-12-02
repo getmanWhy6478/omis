@@ -10,7 +10,6 @@ from app.schemas.course import SubmissionIn
 
 
 class AssessmentController:
-    """Контроллер заданий и тестов."""
 
     router = APIRouter(prefix="/assessments", tags=["AssessmentController"])
 

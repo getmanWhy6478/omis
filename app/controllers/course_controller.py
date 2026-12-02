@@ -8,7 +8,6 @@ from app.models import Student, Teacher, User
 
 
 class CourseController:
-    """Контроллер управления курсами."""
 
     router = APIRouter(prefix="/courses", tags=["CourseController"])
 
